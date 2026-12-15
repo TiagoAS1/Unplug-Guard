@@ -1,0 +1,128 @@
+{
+  "_meta": {
+    "code": "es-ES",
+    "name": "Español (España)"
+  },
+  "app": {
+    "name": "Unplug Guard",
+    "already_running": "{app_name} ya se está ejecutando en la bandeja del sistema (puerto {port} en uso)."
+  },
+  "tray": {
+    "status_no_battery": "Batería: No detectada",
+    "status_charging": "Cargando",
+    "status_on_battery": "Con batería",
+    "status_summary": "Batería: {percent}% ({state})",
+    "status_summary_paused": "Batería: {percent}% ({state} • Pausado)",
+    "open_settings": "Abrir Configuración",
+    "pause_monitoring": "Pausar Monitoreo",
+    "resume_monitoring": "Reanudar Monitoreo",
+    "check_hardware": "Verificar Soporte de Hardware",
+    "about": "Acerca de",
+    "quit": "Salir"
+  },
+  "window": {
+    "eyebrow_hardware": "DIAGNÓSTICO DE HARDWARE",
+    "welcome_heading": "Bienvenido a {app_name}",
+    "btn_use_app": "Usar alertas de Unplug Guard",
+    "btn_native_quit": "Ya lo activé en la app del fabricante (Cerrar Unplug Guard)",
+    "eyebrow_protection": "PROTECCIÓN DE BATERÍA",
+    "reading_sensor": "Leyendo sensor de batería...",
+    "not_available": "N/D",
+    "no_battery_detected": "No se detectó batería (Escritorio / VM)",
+    "state_paused": "Monitoreo pausado",
+    "state_limit_reached": "Conectado • Límite ({limit}%) alcanzado",
+    "state_charging": "Conectado • Cargando",
+    "state_on_battery": "Desconectado • Con batería",
+    "device_label": "Dispositivo: {device}",
+    "charge_limit_label": "Límite máximo de carga",
+    "check_interval_label": "Intervalo de comprobación",
+    "interval_15s": "15 segundos",
+    "interval_30s": "30 segundos",
+    "interval_60s": "60 segundos (predeterminado)",
+    "interval_120s": "2 minutos",
+    "interval_300s": "5 minutos",
+    "language_label": "Idioma",
+    "language_auto": "Sistema / Automático",
+    "pause_switch": "Pausar monitoreo temporalmente",
+    "low_battery_switch": "Alertar batería baja",
+    "btn_test_notification": "Probar Notificación",
+    "btn_save": "Guardar",
+    "btn_check_hardware": "Verificar Soporte de Hardware",
+    "btn_about": "Acerca de · v{version}",
+    "feedback_test_sent": "¡Notificación de prueba enviada!",
+    "feedback_test_failed": "No se pudo enviar la notificación nativa.",
+    "feedback_saved": "¡Configuración guardada correctamente!",
+    "appearance_system": "Sistema",
+    "appearance_light": "Claro",
+    "appearance_dark": "Oscuro"
+  },
+  "notifications": {
+    "charge_limit_title": "{app_name} - Desconecta el cargador",
+    "charge_limit_body": "La batería alcanzó el {percent}% (límite configurado: {limit}%). Desconecta el cargador para preservar los ciclos de la batería.",
+    "low_battery_title": "{app_name} - Batería baja",
+    "low_battery_body": "La batería está al {percent}% (límite mínimo: {limit}%). Conecta el cargador pronto.",
+    "test_title": "{app_name} - Notificación de Prueba",
+    "test_body": "¡Las notificaciones nativas funcionan correctamente! Límite actual configurado: {limit}%."
+  },
+  "hardware": {
+    "unknown": "Desconocido",
+    "linux_supported": {
+      "title": "Soporte nativo de límite físico detectado en el kernel Linux",
+      "summary": "Tu portátil expone control de límite de carga directamente mediante hardware/firmware en el kernel Linux. Puedes activar el corte físico de energía (recomendado) con TLP o desde la configuración de tu entorno de escritorio.",
+      "instructions": "Interfaces detectadas:\n{paths}\n\nCómo activarlo con TLP:\n1. Instala TLP (`sudo apt install tlp` o equivalente).\n2. Configura `STOP_CHARGE_THRESH_BAT0=80` en `/etc/tlp.conf`.\n3. Aplica con `sudo tlp setcharge`.\n\nSi prefieres solo alertas visuales sin modificar ajustes del sistema, sigue usando Unplug Guard."
+    },
+    "linux_unsupported": {
+      "title": "No se detectó límite físico nativo en el kernel Linux",
+      "summary": "No se encontraron interfaces `charge_control_end_threshold` ni `conservation_mode` en este dispositivo.",
+      "instructions": "Recomendamos mantener Unplug Guard activo en la bandeja del sistema para recibir notificaciones nativas en cuanto la batería alcance el límite configurado."
+    },
+    "lenovo_arm": {
+      "title": "Lenovo ARM64 detectado - Modo de Conservación no disponible",
+      "summary": "Los modelos Lenovo ARM de 1.ª generación (como el Yoga Slim 7x Snapdragon / 14Q8X9) no incluyen el Modo de Conservación en Lenovo Vantage.",
+      "instructions": "Recomendamos encarecidamente mantener Unplug Guard activo para monitorear la carga en segundo plano y avisarte en el momento ideal para desconectar el cargador."
+    },
+    "oem_guide": {
+      "title": "Utilidad oficial disponible ({app})",
+      "summary": "Se detectó un dispositivo {manufacturer} ({model}). El fabricante ofrece limitación física de carga por firmware mediante {app}.",
+      "instructions": "Ruta recomendada en la aplicación oficial:\n{guide}\n\nSi tu modelo específico no muestra esta opción o prefieres alertas ligeras en la bandeja, mantén Unplug Guard activo."
+    },
+    "oem_paths": {
+      "lenovo": "Abre Lenovo Vantage → Dispositivo → Energía → activa el Modo de Conservación (o Límite de Carga de Batería).",
+      "asus": "Abre MyASUS → Configuración del Dispositivo → Energía y Rendimiento → activa Carga para la Salud de la Batería (limita la carga al 80%).",
+      "dell": "Abre Dell Power Manager (o MyDell) → Energía → Configuración de Batería → selecciona Personalizado o Uso Principal con CA y fija el límite en 80%.",
+      "samsung": "Abre Samsung Settings → Batería y Rendimiento → activa Proteger Batería (limita la carga al 80% / 85%).",
+      "acer": "Abre Acer Care Center → Comprobación → Administración de Batería → activa Límite de Carga de Batería (80%)."
+    },
+    "windows_unknown": {
+      "title": "No hay utilidad de límite físico registrada",
+      "summary": "Dispositivo detectado: {manufacturer} - {model} ({arch}). No se identificó una utilidad de corte físico predefinida para este fabricante.",
+      "instructions": "Puedes revisar en la BIOS/UEFI si existe una opción de límite de carga de batería, o mantener Unplug Guard activo para recibir notificaciones automáticas."
+    },
+    "other_os": {
+      "title": "Sistema operativo sin diagnóstico nativo específico",
+      "summary": "El diagnóstico automático de firmware está enfocado en Windows y Linux.",
+      "instructions": "Mantén Unplug Guard activo para recibir alertas de carga de batería."
+    }
+  },
+  "about": {
+    "title": "Acerca de {app_name}",
+    "version_badge": "Versión v{version}",
+    "description": "Monitor ligero de batería en la bandeja del sistema que ayuda a preservar la vida útil de la batería con alertas al límite de carga.",
+    "updates_heading": "Actualizaciones",
+    "btn_check_updates": "Buscar Actualizaciones",
+    "btn_download_update": "Descargar Actualización",
+    "status_checking": "Buscando actualizaciones...",
+    "status_up_to_date": "Ya tienes la última versión (v{version}).",
+    "status_update_available": "Nueva versión disponible: v{version}",
+    "status_error": "No se pudo buscar actualizaciones en este momento.",
+    "community_heading": "Apoyar y Contribuir",
+    "btn_star_github": "Dar estrella en GitHub",
+    "btn_contribute": "Contribuir",
+    "btn_buy_coffee": "Buy Me a Coffee",
+    "license": "Licenciado bajo Apache License 2.0",
+    "back": "Volver"
+  },
+  "dashboard": {
+    "autostart_label": "Iniciar con el sistema"
+  }
+}

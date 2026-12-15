@@ -1,0 +1,124 @@
+name: Release — Multi-Architecture Builds
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-binaries:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows-x64
+            os: windows-latest
+            archive_ext: zip
+          - target: windows-arm64
+            os: windows-11-arm
+            archive_ext: zip
+          - target: linux-x64
+            os: ubuntu-24.04
+            archive_ext: tar.gz
+          - target: linux-arm64
+            os: ubuntu-24.04-arm
+            archive_ext: tar.gz
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk libnotify-bin binutils
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . pyinstaller
+
+      - name: Build Windows binary (${{ matrix.target }})
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --onedir --windowed `
+            --name "UnplugGuard" `
+            --icon "assets/icons/app.ico" `
+            --version-file "version_info.txt" `
+            --collect-all customtkinter `
+            --add-data "src/unplug_guard/locales;unplug_guard/locales" `
+            --add-data "src/unplug_guard/ui/theme_ds.json;unplug_guard/ui" `
+            --add-data "assets/icons;assets/icons" `
+            --add-data "assets/fonts;assets/fonts" `
+            src/unplug_guard/main.py
+
+          $TagName = "${{ github.ref_name }}"
+          $PackageDir = "UnplugGuard-$TagName-${{ matrix.target }}"
+          Rename-Item -Path "dist/UnplugGuard" -NewName $PackageDir
+          Copy-Item "README.md", "LICENSE", "config.example.json" -Destination "dist/$PackageDir/"
+          Compress-Archive -Path "dist/$PackageDir" -DestinationPath "dist/$PackageDir.zip"
+
+      - name: Build Linux binary (${{ matrix.target }})
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --onedir --windowed \
+            --name "UnplugGuard" \
+            --icon "assets/icons/app.png" \
+            --collect-all customtkinter \
+            --add-data "src/unplug_guard/locales:unplug_guard/locales" \
+            --add-data "src/unplug_guard/ui/theme_ds.json:unplug_guard/ui" \
+            --add-data "assets/icons:assets/icons" \
+            --add-data "assets/fonts:assets/fonts" \
+            src/unplug_guard/main.py
+
+          TAG_NAME="${{ github.ref_name }}"
+          PACKAGE_DIR="UnplugGuard-${TAG_NAME}-${{ matrix.target }}"
+          mv "dist/UnplugGuard" "dist/${PACKAGE_DIR}"
+          cp README.md LICENSE config.example.json "dist/${PACKAGE_DIR}/"
+          chmod +x "dist/${PACKAGE_DIR}/UnplugGuard"
+          tar -czf "dist/${PACKAGE_DIR}.tar.gz" -C dist "${PACKAGE_DIR}"
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/UnplugGuard-${{ github.ref_name }}-${{ matrix.target }}.${{ matrix.archive_ext }}
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-binaries
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all built archives
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        working-directory: release-assets
+        run: sha256sum UnplugGuard-* > SHA256SUMS.txt
+
+      - name: Create GitHub Release and attach binaries
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-assets/UnplugGuard-*
+            release-assets/SHA256SUMS.txt

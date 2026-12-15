@@ -1,0 +1,10 @@
+{
+  "charge_limit": 80,
+  "check_interval_seconds": 60,
+  "paused": false,
+  "notify_low_battery": false,
+  "low_limit": 20,
+  "onboarding_completed": false,
+  "appearance_mode": "System",
+  "language": "auto"
+}

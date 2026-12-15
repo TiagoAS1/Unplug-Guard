@@ -1,0 +1,237 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  validate-linux:
+    name: Validate Linux (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install Linux GUI and notification system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk libnotify-bin xvfb
+
+      - name: Install Python dependencies and build tool
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . build
+
+      - name: Check LF line endings and script permissions
+        run: |
+          python - <<'PY'
+          import os
+          import pathlib
+
+          crlf = []
+          for p in pathlib.Path(".").rglob("*"):
+              if ".venv" in p.parts or ".git" in p.parts:
+                  continue
+              if p.is_file() and p.suffix in (".py", ".sh", ".yml"):
+                  if b"\r\n" in p.read_bytes():
+                      crlf.append(p.as_posix())
+          assert not crlf, f"CRLF line endings found in: {crlf}"
+
+          autostart_sh = pathlib.Path("scripts/install_autostart.sh")
+          assert autostart_sh.is_file(), "scripts/install_autostart.sh not found"
+          assert os.access(autostart_sh, os.X_OK), (
+              "scripts/install_autostart.sh is missing executable permission (+x). "
+              "Run: git update-index --chmod=+x scripts/install_autostart.sh"
+          )
+          print("[OK] LF line endings and +x permission verified")
+          PY
+
+      - name: Check Python syntax and imports under Xvfb
+        run: |
+          xvfb-run -a python - <<'PY'
+          import ast
+          import pathlib
+
+          py_files = sorted(pathlib.Path("src").rglob("*.py"))
+          assert py_files, "No Python files found in src/"
+          for p in py_files:
+              ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+
+          import unplug_guard
+          import unplug_guard.core.battery_monitor
+          import unplug_guard.core.config
+          import unplug_guard.core.hardware_check
+          import unplug_guard.core.i18n
+          import unplug_guard.core.updater
+          import unplug_guard.main
+          import unplug_guard.platform.autostart
+          import unplug_guard.platform.instance_lock
+          import unplug_guard.platform.tray
+          import unplug_guard.platform.windows
+          import unplug_guard.ui.main_window
+          import unplug_guard.ui.theme
+          import unplug_guard.ui.views.about_view
+          import unplug_guard.ui.views.dashboard_view
+          import unplug_guard.ui.views.hardware_view
+
+          print(f"[OK] Parsed {len(py_files)} files and imported all unplug_guard submodules")
+          PY
+
+      - name: Validate i18n locale parity
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import string
+
+          def flatten(data, prefix=""):
+              out = {}
+              for k, v in data.items():
+                  full = f"{prefix}.{k}" if prefix else k
+                  if isinstance(v, dict):
+                      out.update(flatten(v, full))
+                  else:
+                      out[full] = v
+              return out
+
+          def placeholders(text):
+              return {
+                  fname
+                  for _, fname, _, _ in string.Formatter().parse(text)
+                  if fname is not None
+              }
+
+          locales_dir = pathlib.Path("src/unplug_guard/locales")
+          base_path = locales_dir / "en-US.json"
+          assert base_path.is_file(), "Missing base locale en-US.json"
+
+          base_raw = json.loads(base_path.read_text(encoding="utf-8"))
+          base_flat = flatten(base_raw)
+          base_keys = set(base_flat.keys())
+
+          locale_files = sorted(locales_dir.glob("*.json"))
+          assert len(locale_files) >= 3, f"Expected at least 3 locales, found {len(locale_files)}"
+
+          for lf in locale_files:
+              raw = json.loads(lf.read_text(encoding="utf-8"))
+              meta = raw.get("_meta", {})
+              assert isinstance(meta.get("code"), str) and meta["code"].strip(), f"Missing _meta.code in {lf.name}"
+              assert isinstance(meta.get("name"), str) and meta["name"].strip(), f"Missing _meta.name in {lf.name}"
+
+              flat = flatten(raw)
+              keys = set(flat.keys())
+              missing = base_keys - keys
+              extra = keys - base_keys
+              assert not missing, f"{lf.name} missing keys: {sorted(missing)}"
+              assert not extra, f"{lf.name} extra keys: {sorted(extra)}"
+
+              for key in sorted(base_keys):
+                  if key.startswith("_meta."):
+                      continue
+                  assert placeholders(base_flat[key]) == placeholders(flat[key]), (
+                      f"Placeholder mismatch in {lf.name} for '{key}': "
+                      f"{placeholders(flat[key])} != {placeholders(base_flat[key])}"
+                  )
+
+          print(f"[OK] Validated {len(locale_files)} locales ({len(base_keys)} keys, 100% parity)")
+          PY
+
+      - name: Validate CustomTkinter theme schema and official icons
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          import customtkinter as ctk
+          from PIL import Image
+
+          blue_path = pathlib.Path(ctk.__file__).parent / "assets" / "themes" / "blue.json"
+          theme_path = pathlib.Path("src/unplug_guard/ui/theme_ds.json")
+          blue = json.loads(blue_path.read_text(encoding="utf-8"))
+          custom = json.loads(theme_path.read_text(encoding="utf-8"))
+
+          for widget, props in blue.items():
+              assert widget in custom, f"Missing widget in theme_ds.json: {widget}"
+              if isinstance(props, dict):
+                  for k, v in props.items():
+                      assert k in custom[widget], f"Missing key in theme_ds.json: {widget}.{k}"
+                      if isinstance(v, dict):
+                          for subk in v:
+                              assert subk in custom[widget][k], (
+                                  f"Missing subkey in theme_ds.json: {widget}.{k}.{subk}"
+                              )
+
+          png_path = pathlib.Path("assets/icons/app.png")
+          notif_path = pathlib.Path("assets/icons/notification.png")
+          ico_path = pathlib.Path("assets/icons/app.ico")
+          assert png_path.is_file(), "assets/icons/app.png missing"
+          assert notif_path.is_file(), "assets/icons/notification.png missing"
+          assert ico_path.is_file(), "assets/icons/app.ico missing"
+
+          with Image.open(png_path) as img:
+              assert img.mode == "RGBA", f"Expected RGBA mode for app.png, got {img.mode}"
+
+          print("[OK] theme_ds.json schema and official icons verified")
+          PY
+
+      - name: Build sdist and wheel to validate pyproject.toml
+        run: python -m build
+
+  build-windows:
+    name: Build Windows (Python 3.11)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies and PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . pyinstaller
+
+      - name: Run Windows module import smoke test
+        run: |
+          python -c "import unplug_guard.main, unplug_guard.core.hardware_check, unplug_guard.core.battery_monitor, unplug_guard.core.updater, unplug_guard.platform.tray, unplug_guard.ui.main_window; print('[OK] Windows imports succeeded')"
+
+      - name: Build Windows onedir bundle with PyInstaller
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --onedir --windowed `
+            --name "UnplugGuard" `
+            --icon "assets/icons/app.ico" `
+            --version-file "version_info.txt" `
+            --collect-all customtkinter `
+            --add-data "src/unplug_guard/locales;unplug_guard/locales" `
+            --add-data "src/unplug_guard/ui/theme_ds.json;unplug_guard/ui" `
+            --add-data "assets/icons;assets/icons" `
+            --add-data "assets/fonts;assets/fonts" `
+            src/unplug_guard/main.py
+
+      - name: Verify generated Windows executable
+        shell: pwsh
+        run: |
+          $exe = "dist\UnplugGuard\UnplugGuard.exe"
+          if (-not (Test-Path $exe)) {
+              Write-Error "Expected executable not found: $exe"
+              exit 1
+          }
+          Write-Host "[OK] Built executable: $((Resolve-Path $exe).Path)"

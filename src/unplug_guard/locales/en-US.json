@@ -1,0 +1,128 @@
+{
+  "_meta": {
+    "code": "en-US",
+    "name": "English (US)"
+  },
+  "app": {
+    "name": "Unplug Guard",
+    "already_running": "{app_name} is already running in the system tray (port {port} in use)."
+  },
+  "tray": {
+    "status_no_battery": "Battery: Not detected",
+    "status_charging": "Charging",
+    "status_on_battery": "On battery",
+    "status_summary": "Battery: {percent}% ({state})",
+    "status_summary_paused": "Battery: {percent}% ({state} • Paused)",
+    "open_settings": "Open Settings",
+    "pause_monitoring": "Pause Monitoring",
+    "resume_monitoring": "Resume Monitoring",
+    "check_hardware": "Check Hardware Support",
+    "about": "About",
+    "quit": "Quit"
+  },
+  "window": {
+    "eyebrow_hardware": "HARDWARE DIAGNOSTICS",
+    "welcome_heading": "Welcome to {app_name}",
+    "btn_use_app": "Use Unplug Guard alerts",
+    "btn_native_quit": "I already enabled it in the manufacturer app (Quit Unplug Guard)",
+    "eyebrow_protection": "BATTERY PROTECTION",
+    "reading_sensor": "Reading battery sensor...",
+    "not_available": "N/A",
+    "no_battery_detected": "No battery detected (Desktop / VM)",
+    "state_paused": "Monitoring paused",
+    "state_limit_reached": "Plugged in • Limit ({limit}%) reached",
+    "state_charging": "Plugged in • Charging",
+    "state_on_battery": "Unplugged • On battery",
+    "device_label": "Device: {device}",
+    "charge_limit_label": "Maximum charge limit",
+    "check_interval_label": "Check interval",
+    "interval_15s": "15 seconds",
+    "interval_30s": "30 seconds",
+    "interval_60s": "60 seconds (default)",
+    "interval_120s": "2 minutes",
+    "interval_300s": "5 minutes",
+    "language_label": "Language",
+    "language_auto": "System / Auto",
+    "pause_switch": "Temporarily pause monitoring",
+    "low_battery_switch": "Alert on low battery",
+    "btn_test_notification": "Test Notification",
+    "btn_save": "Save",
+    "btn_check_hardware": "Check Hardware Support",
+    "btn_about": "About · v{version}",
+    "feedback_test_sent": "Test notification sent!",
+    "feedback_test_failed": "Could not send native notification.",
+    "feedback_saved": "Settings saved successfully!",
+    "appearance_system": "System",
+    "appearance_light": "Light",
+    "appearance_dark": "Dark"
+  },
+  "notifications": {
+    "charge_limit_title": "{app_name} - Unplug your charger",
+    "charge_limit_body": "Battery reached {percent}% (configured limit: {limit}%). Unplug the charger to preserve battery cycles.",
+    "low_battery_title": "{app_name} - Low battery",
+    "low_battery_body": "Battery is at {percent}% (minimum limit: {limit}%). Connect your charger soon.",
+    "test_title": "{app_name} - Test Notification",
+    "test_body": "Native notifications are working! Current charge limit: {limit}%."
+  },
+  "hardware": {
+    "unknown": "Unknown",
+    "linux_supported": {
+      "title": "Native physical charge limit detected in Linux kernel",
+      "summary": "Your laptop exposes hardware/firmware charge limit control directly through the Linux kernel. You can enable physical power cutoff (recommended) via TLP or your desktop environment's power settings.",
+      "instructions": "Detected interfaces:\n{paths}\n\nHow to enable via TLP:\n1. Install TLP (`sudo apt install tlp` or equivalent).\n2. Set `STOP_CHARGE_THRESH_BAT0=80` in `/etc/tlp.conf`.\n3. Apply with `sudo tlp setcharge`.\n\nIf you prefer lightweight visual alerts without changing system settings, keep using Unplug Guard."
+    },
+    "linux_unsupported": {
+      "title": "Native physical charge limit not detected in Linux kernel",
+      "summary": "No `charge_control_end_threshold` or `conservation_mode` sysfs interfaces were found on this device.",
+      "instructions": "We recommend keeping Unplug Guard running in the system tray to receive native notifications as soon as your battery reaches the configured limit."
+    },
+    "lenovo_arm": {
+      "title": "Lenovo ARM64 detected - Conservation Mode unavailable",
+      "summary": "1st-generation Lenovo ARM laptops (such as the Yoga Slim 7x Snapdragon / 14Q8X9) do not include Conservation Mode in Lenovo Vantage.",
+      "instructions": "We strongly recommend keeping Unplug Guard active to monitor charging in the background and alert you at the ideal time to unplug."
+    },
+    "oem_guide": {
+      "title": "Official utility available ({app})",
+      "summary": "Detected a {manufacturer} ({model}) device. The manufacturer offers physical firmware charge limiting through {app}.",
+      "instructions": "Recommended path in the official app:\n{guide}\n\nIf your specific model does not show this option or you prefer lightweight tray alerts, keep Unplug Guard active."
+    },
+    "oem_paths": {
+      "lenovo": "Open Lenovo Vantage → Device → Power → enable Conservation Mode (or Battery Charge Threshold).",
+      "asus": "Open MyASUS → Device Settings → Power & Performance → enable Battery Health Charging (limits charge to 80%).",
+      "dell": "Open Dell Power Manager (or MyDell) → Power → Battery Settings → select Custom or Primarily AC Use and set the limit to 80%.",
+      "samsung": "Open Samsung Settings → Battery and Performance → enable Protect Battery (limits charge to 80% / 85%).",
+      "acer": "Open Acer Care Center → Checkup → Battery Management → enable Battery Charge Limit (80%)."
+    },
+    "windows_unknown": {
+      "title": "No physical charge-limit utility mapped",
+      "summary": "Detected device: {manufacturer} - {model} ({arch}). No pre-mapped firmware charge-limit utility was identified for this manufacturer.",
+      "instructions": "You can check your BIOS/UEFI for a battery charge limit option, or keep Unplug Guard active to receive automatic notifications."
+    },
+    "other_os": {
+      "title": "Operating system without specific native diagnostics",
+      "summary": "Automatic firmware diagnostics focus on Windows and Linux.",
+      "instructions": "Keep Unplug Guard active to receive battery charge alerts."
+    }
+  },
+  "about": {
+    "title": "About {app_name}",
+    "version_badge": "Version v{version}",
+    "description": "Lightweight system-tray battery monitor that helps preserve battery lifespan with timely charge-limit alerts.",
+    "updates_heading": "Updates",
+    "btn_check_updates": "Check for Updates",
+    "btn_download_update": "Download Update",
+    "status_checking": "Checking for updates...",
+    "status_up_to_date": "You are up to date (v{version}).",
+    "status_update_available": "New version available: v{version}",
+    "status_error": "Unable to check for updates right now.",
+    "community_heading": "Support & Contribute",
+    "btn_star_github": "Star on GitHub",
+    "btn_contribute": "Contribute",
+    "btn_buy_coffee": "Buy Me a Coffee",
+    "license": "Licensed under Apache License 2.0",
+    "back": "Back"
+  },
+  "dashboard": {
+    "autostart_label": "Start with system"
+  }
+}
