@@ -186,5 +186,6 @@ New languages can be added without modifying any Python code. See **[CONTRIBUTIN
 - **Contribute code or translations:** Read **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 - **Report laptop hardware support:** Open a **[Hardware Support Report](.github/ISSUE_TEMPLATE/hardware-support.md)**.
 - **Support the project:** You can star the repository on GitHub or support ongoing development via **Buy Me a Coffee** (accessible directly inside the app's **About** screen).
+- **Privacy Policy:** Unplug Guard collects zero telemetry or personal data. See **[PRIVACY.md](PRIVACY.md)** for full details.
 
 Distributed under the **Apache License 2.0**. See **[LICENSE](LICENSE)** for full details. When using, redistributing, or creating derivative works from **Unplug Guard**, please retain the original author attribution and copyright notice as required by the Apache License 2.0.
