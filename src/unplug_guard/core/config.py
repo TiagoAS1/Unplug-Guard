@@ -16,25 +16,52 @@ logger = logging.getLogger(__name__)
 
 VALID_APPEARANCE_MODES = ("System", "Light", "Dark")
 
+MIN_CHARGE_LIMIT = 50
+MAX_CHARGE_LIMIT = 100
+DEFAULT_CHARGE_LIMIT = 80
+
+MIN_CHECK_INTERVAL_SECONDS = 5
+MAX_CHECK_INTERVAL_SECONDS = 3600
+DEFAULT_CHECK_INTERVAL_SECONDS = 60
+
+MIN_LOW_LIMIT = 5
+MAX_LOW_LIMIT = 50
+DEFAULT_LOW_LIMIT = 20
+
 
 @dataclass
 class AppConfig:
     """User-configurable settings persisted as JSON."""
 
-    charge_limit: int = 80
-    check_interval_seconds: int = 60
+    charge_limit: int = DEFAULT_CHARGE_LIMIT
+    check_interval_seconds: int = DEFAULT_CHECK_INTERVAL_SECONDS
     paused: bool = False
     notify_low_battery: bool = False
-    low_limit: int = 20
+    low_limit: int = DEFAULT_LOW_LIMIT
     onboarding_completed: bool = False
     appearance_mode: str = "System"
     language: str = AUTO_LANGUAGE
 
     def normalized(self) -> "AppConfig":
         """Return a sanitized copy with values clamped to safe ranges."""
-        charge_limit = _clamp_int(self.charge_limit, 50, 100, default=80)
-        check_interval = _clamp_int(self.check_interval_seconds, 5, 3600, default=60)
-        low_limit = _clamp_int(self.low_limit, 5, 50, default=20)
+        charge_limit = _clamp_int(
+            self.charge_limit,
+            MIN_CHARGE_LIMIT,
+            MAX_CHARGE_LIMIT,
+            default=DEFAULT_CHARGE_LIMIT,
+        )
+        check_interval = _clamp_int(
+            self.check_interval_seconds,
+            MIN_CHECK_INTERVAL_SECONDS,
+            MAX_CHECK_INTERVAL_SECONDS,
+            default=DEFAULT_CHECK_INTERVAL_SECONDS,
+        )
+        low_limit = _clamp_int(
+            self.low_limit,
+            MIN_LOW_LIMIT,
+            MAX_LOW_LIMIT,
+            default=DEFAULT_LOW_LIMIT,
+        )
         appearance = (
             self.appearance_mode
             if self.appearance_mode in VALID_APPEARANCE_MODES

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import glob
+import logging
 import platform
 import sys
 from dataclasses import dataclass, field
@@ -10,6 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from unplug_guard.core.i18n import t
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -167,8 +170,8 @@ def _read_windows_bios_info() -> tuple[str, str, str]:
                             family = val.strip()
                 except OSError:
                     continue
-    except Exception:
-        pass
+    except (ImportError, OSError) as exc:
+        logger.debug("Could not read Windows BIOS registry info: %s", exc)
 
     return manufacturer, product_name, family
 

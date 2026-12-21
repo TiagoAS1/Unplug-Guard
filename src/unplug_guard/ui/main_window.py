@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import tkinter as tk
 from typing import Callable
 
 import customtkinter as ctk
@@ -281,50 +282,50 @@ class MainWindow(ctk.CTk):
         """Thread-safe update of live battery UI widgets."""
         try:
             self.after(0, lambda s=status: self._apply_battery_status(s))
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped status update scheduling: %s", exc)
 
     def schedule_show_settings(self) -> None:
         """Thread-safe request to open the main Dashboard view."""
         try:
             self.after(0, lambda: self.show_dashboard(reveal=True))
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped show settings scheduling: %s", exc)
 
     def schedule_show_hardware_check(self) -> None:
         """Thread-safe request to run diagnostics and show the Hardware view."""
         try:
             self.after(0, self._refresh_and_show_hardware_check)
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped hardware check scheduling: %s", exc)
 
     def schedule_show_battery_health(self) -> None:
         """Thread-safe request to open the window directly on the Battery Health view."""
         try:
             self.after(0, self.open_battery_health)
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped battery health scheduling: %s", exc)
 
     def schedule_show_about(self) -> None:
         """Thread-safe request to open the window directly on the About view."""
         try:
             self.after(0, self.open_about)
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped about view scheduling: %s", exc)
 
     def schedule_sync_config(self, config: AppConfig) -> None:
         """Thread-safe synchronization of config state (e.g., pause toggled from tray)."""
         try:
             self.after(0, lambda c=config: self._apply_sync_config(c))
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped config sync scheduling: %s", exc)
 
     def schedule_quit(self) -> None:
         """Thread-safe shutdown of the Tk mainloop."""
         try:
             self.after(0, self._destroy_safely)
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Skipped quit scheduling: %s", exc)
 
     def _apply_battery_status(self, status: BatteryStatus) -> None:
         self._last_battery_status = status
@@ -344,5 +345,5 @@ class MainWindow(ctk.CTk):
         try:
             self.quit()
             self.destroy()
-        except Exception:
-            pass
+        except (tk.TclError, RuntimeError) as exc:
+            logger.debug("Tk shutdown cleanup notice: %s", exc)

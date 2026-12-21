@@ -35,14 +35,18 @@ from unplug_guard.ui.theme import (
 
 logger = logging.getLogger(__name__)
 
+HEALTH_GOOD_THRESHOLD = 80.0
+HEALTH_MODERATE_THRESHOLD = 60.0
+EXPORT_FEEDBACK_DURATION_MS = 4000
+
 
 def _health_semantic_color(health_pct: float | None) -> tuple[str, str]:
     """Map battery health percentage to the Design System semantic color tokens."""
     if health_pct is None:
         return COLOR_MUTED_FG
-    if health_pct >= 80.0:
+    if health_pct >= HEALTH_GOOD_THRESHOLD:
         return COLOR_PRIMARY
-    if health_pct >= 60.0:
+    if health_pct >= HEALTH_MODERATE_THRESHOLD:
         return COLOR_WARNING
     return COLOR_DESTRUCTIVE
 
@@ -51,9 +55,9 @@ def _health_status_key(health_pct: float | None) -> str:
     """Return the i18n key describing the battery health range."""
     if health_pct is None:
         return "battery_health.status_unavailable"
-    if health_pct >= 80.0:
+    if health_pct >= HEALTH_GOOD_THRESHOLD:
         return "battery_health.status_healthy"
-    if health_pct >= 60.0:
+    if health_pct >= HEALTH_MODERATE_THRESHOLD:
         return "battery_health.status_moderate"
     return "battery_health.status_worn"
 
@@ -572,7 +576,7 @@ class BatteryHealthView(ctk.CTkFrame):
             text_color=COLOR_DESTRUCTIVE if is_error else COLOR_PRIMARY,
         )
         self._feedback_after_id = self.after(
-            4000,
+            EXPORT_FEEDBACK_DURATION_MS,
             lambda: self._export_feedback_label.configure(text="")
             if self._export_feedback_label is not None and self.winfo_exists()
             else None,
