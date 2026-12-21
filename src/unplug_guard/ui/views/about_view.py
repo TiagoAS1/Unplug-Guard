@@ -22,6 +22,10 @@ from unplug_guard import (
 )
 from unplug_guard.core.i18n import t
 from unplug_guard.core.updater import UpdateCheckResult, check_for_updates
+from unplug_guard.platform.windows import (
+    get_build_channel,
+    get_microsoft_store_url,
+)
 from unplug_guard.ui.theme import (
     COLOR_BORDER,
     COLOR_CARD,
@@ -57,6 +61,7 @@ class AboutView(ctk.CTkFrame):
     ) -> None:
         super().__init__(master, fg_color="transparent", border_width=0)
         self._on_back = on_back
+        self._build_channel: str = get_build_channel()
         self._checking_updates = False
         self._download_url: str = GITHUB_RELEASES_URL
         self._logo_image: ctk.CTkImage | None = None
@@ -160,9 +165,15 @@ class AboutView(ctk.CTkFrame):
             anchor="w",
         ).pack(fill="x", padx=16, pady=(14, 4))
 
+        initial_status_text = ""
+        if self._build_channel == "store":
+            initial_status_text = t("about.status_store_managed")
+        elif self._build_channel == "local":
+            initial_status_text = t("about.status_local_dev")
+
         self._update_status_label = ctk.CTkLabel(
             updates_card,
-            text="",
+            text=initial_status_text,
             font=ctk.CTkFont(size=12),
             text_color=COLOR_MUTED_FG,
             anchor="w",
@@ -176,9 +187,14 @@ class AboutView(ctk.CTkFrame):
         )
         updates_actions.pack(fill="x", padx=16, pady=(0, 14))
 
+        is_store_channel = self._build_channel == "store"
         self._btn_check_updates = ctk.CTkButton(
             updates_actions,
-            text=t("about.btn_check_updates"),
+            text=(
+                t("about.btn_open_store")
+                if is_store_channel
+                else t("about.btn_check_updates")
+            ),
             height=38,
             font=ctk.CTkFont(size=12, weight="bold"),
             fg_color=COLOR_SECONDARY,
@@ -186,7 +202,11 @@ class AboutView(ctk.CTkFrame):
             text_color=COLOR_FG,
             border_width=1,
             border_color=COLOR_BORDER,
-            command=self._handle_check_updates,
+            command=(
+                self._handle_open_store
+                if is_store_channel
+                else self._handle_check_updates
+            ),
         )
         self._btn_check_updates.pack(side="left", fill="x", expand=True)
 
@@ -276,7 +296,13 @@ class AboutView(ctk.CTkFrame):
             anchor="center",
         ).pack(fill="x")
 
+    def _handle_open_store(self) -> None:
+        _open_url_safely(get_microsoft_store_url())
+
     def _handle_check_updates(self) -> None:
+        if self._build_channel == "store":
+            self._handle_open_store()
+            return
         if self._checking_updates:
             return
         self._checking_updates = True

@@ -8,15 +8,26 @@ from unplug_guard.platform.autostart import (
 )
 from unplug_guard.platform.instance_lock import DEFAULT_LOCK_PORT, SingleInstanceLock
 from unplug_guard.platform.tray import TrayController, load_or_create_icon
-from unplug_guard.platform.windows import AUMID, register_windows_aumid
+from unplug_guard.platform.windows import (
+    AUMID,
+    BUILD_CHANNEL,
+    get_build_channel,
+    get_microsoft_store_url,
+    is_msix_package,
+    register_windows_aumid,
+)
 
 __all__ = [
     "AUMID",
+    "BUILD_CHANNEL",
     "DEFAULT_LOCK_PORT",
     "SingleInstanceLock",
     "TrayController",
     "get_autostart_command",
+    "get_build_channel",
+    "get_microsoft_store_url",
     "is_autostart_enabled",
+    "is_msix_package",
     "load_or_create_icon",
     "register_windows_aumid",
     "set_autostart",
