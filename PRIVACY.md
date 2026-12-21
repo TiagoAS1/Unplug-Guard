@@ -1,4 +1,4 @@
-# Privacy Policy — Unplug Guard
+# Privacy Policy - Unplug Guard
 
 **Last updated:** December 17, 2026
 
@@ -23,6 +23,7 @@ Specifically, Unplug Guard contains:
 All core functionality runs **100% locally** on your device:
 
 - **Battery status (in-memory only):** The app periodically reads your device's battery percentage, power-adapter state, and estimated remaining time via the operating system (`psutil`). This data is processed solely in memory to display live status and trigger local notifications; it is never logged to disk or transmitted.
+- **On-demand Battery Health report (local & temporary only):** Only when you open the **Battery Health** view or click **Refresh**, Unplug Guard reads local design capacity, full-charge capacity, cycle count, manufacturer, and chemistry (`powercfg.exe /batteryreport /xml` into an automatically deleted temporary directory on Windows, or `/sys/class/power_supply/BAT*` on Linux). Battery serial numbers are never read or displayed, and no report data ever leaves your device.
 - **Hardware diagnostics (read-only, in-memory only):** To detect whether your laptop supports a native firmware charge limit, Unplug Guard reads local OS/architecture details, non-sensitive BIOS manufacturer/model strings (`HKLM\HARDWARE\DESCRIPTION\System\BIOS` on Windows), or Linux kernel power-supply/DMI files (`/sys/class/dmi/id/`, `/sys/class/power_supply/`, `/sys/bus/platform/drivers/ideapad_acpi/`). This information is only shown to you inside the app and is never saved or transmitted.
 - **User preferences (`config.json`):** Your settings are stored locally in a plain JSON file at:
   - **Windows:** `%APPDATA%\UnplugGuard\config.json`

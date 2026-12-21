@@ -111,10 +111,12 @@ class TrayController:
         on_quit: Callable[[], None],
         get_status_text: Callable[[], str],
         is_paused: Callable[[], bool],
+        on_battery_health: Callable[[], None] | None = None,
     ) -> None:
         self._on_open_settings = on_open_settings
         self._on_toggle_pause = on_toggle_pause
         self._on_hardware_check = on_hardware_check
+        self._on_battery_health = on_battery_health or (lambda: None)
         self._on_about = on_about
         self._on_quit = on_quit
         self._get_status_text = get_status_text
@@ -150,8 +152,10 @@ class TrayController:
                 if os.path.isfile(icon_path):
                     cmd.extend(["-i", icon_path])
                 cmd.extend([title, message])
-                result = subprocess.run(cmd, check=False)
+                result = subprocess.run(cmd, timeout=5, check=False)
                 return result.returncode == 0
+            except subprocess.TimeoutExpired as exc:
+                logger.warning("notify-send fallback timed out: %s", exc)
             except Exception as exc:
                 logger.warning("notify-send fallback failed: %s", exc)
 
@@ -178,6 +182,10 @@ class TrayController:
                     else t("tray.pause_monitoring")
                 ),
                 lambda _icon, _item: self._on_toggle_pause(),
+            ),
+            pystray.MenuItem(
+                lambda _item: t("tray.battery_health"),
+                lambda _icon, _item: self._on_battery_health(),
             ),
             pystray.MenuItem(
                 lambda _item: t("tray.check_hardware"),

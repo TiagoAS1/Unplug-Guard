@@ -60,6 +60,7 @@ class DashboardView(ctk.CTkFrame):
         on_test_notification: Callable[[], bool],
         on_open_hardware: Callable[[], None],
         on_open_about: Callable[[], None],
+        on_open_battery_health: Callable[[], None] | None = None,
         get_autostart_enabled: Callable[[], bool] | None = None,
         on_toggle_autostart: Callable[[bool], bool] | None = None,
     ) -> None:
@@ -70,6 +71,7 @@ class DashboardView(ctk.CTkFrame):
         self._on_test_notification = on_test_notification
         self._on_open_hardware = on_open_hardware
         self._on_open_about = on_open_about
+        self._on_open_battery_health = on_open_battery_health or (lambda: None)
         self._get_autostart_enabled = get_autostart_enabled or (lambda: False)
         self._on_toggle_autostart = on_toggle_autostart or (lambda _enabled: False)
         self._feedback_after_id: str | None = None
@@ -174,14 +176,31 @@ class DashboardView(ctk.CTkFrame):
         self._battery_progress.set(0)
         self._battery_progress.pack(fill="x", padx=16, pady=(0, 8))
 
+        status_bottom = ctk.CTkFrame(status_card, fg_color="transparent", border_width=0)
+        status_bottom.pack(fill="x", padx=16, pady=(0, 12))
+
         self._device_model_label = ctk.CTkLabel(
-            status_card,
+            status_bottom,
             text=t("window.device_label", device=self._hardware_report.device_label),
             font=ctk.CTkFont(size=11),
             text_color=COLOR_MUTED_FG,
             anchor="w",
         )
-        self._device_model_label.pack(fill="x", padx=16, pady=(0, 12))
+        self._device_model_label.pack(side="left", fill="x", expand=True)
+
+        ctk.CTkButton(
+            status_bottom,
+            text=t("window.btn_battery_health"),
+            height=26,
+            width=124,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            fg_color=COLOR_SECONDARY,
+            hover_color=COLOR_SECONDARY_HOVER,
+            text_color=COLOR_FG,
+            border_width=1,
+            border_color=COLOR_BORDER,
+            command=self._on_open_battery_health,
+        ).pack(side="right", padx=(8, 0))
 
         # Charge Limit & Monitoring Settings Card
         cfg_card = ctk.CTkFrame(

@@ -16,6 +16,7 @@
     "open_settings": "Abrir Configurações",
     "pause_monitoring": "Pausar Monitoramento",
     "resume_monitoring": "Retomar Monitoramento",
+    "battery_health": "Saúde da Bateria",
     "check_hardware": "Verificar Suporte de Hardware",
     "about": "Sobre",
     "quit": "Sair"
@@ -48,6 +49,7 @@
     "btn_test_notification": "Testar Notificação",
     "btn_save": "Salvar",
     "btn_check_hardware": "Verificar Suporte de Hardware",
+    "btn_battery_health": "Saúde da Bateria",
     "btn_about": "Sobre · v{version}",
     "feedback_test_sent": "Notificação de teste enviada!",
     "feedback_test_failed": "Não foi possível enviar a notificação nativa.",
@@ -69,11 +71,11 @@
     "linux_supported": {
       "title": "Suporte nativo de limite físico detectado no kernel Linux",
       "summary": "Seu notebook expõe controle de limite de carga diretamente via hardware/firmware no kernel Linux. Você pode ativar o corte físico de energia (recomendado) usando TLP ou as configurações do ambiente gráfico.",
-      "instructions": "Interfaces detectadas:\n{paths}\n\nComo ativar via TLP:\n1. Instale o TLP (`sudo apt install tlp` ou equivalente).\n2. Configure `STOP_CHARGE_THRESH_BAT0=80` em `/etc/tlp.conf`.\n3. Aplique com `sudo tlp setcharge`.\n\nSe preferir apenas alertas visuais sem alterar configurações do sistema, continue usando o Unplug Guard."
+      "instructions": "Interfaces detectadas:\n{paths}\n\nComo ativar via TLP:\n1. Instale o TLP (sudo apt install tlp ou equivalente).\n2. Configure STOP_CHARGE_THRESH_BAT0=80 em /etc/tlp.conf.\n3. Aplique com sudo tlp setcharge.\n\nSe preferir apenas alertas visuais sem alterar configurações do sistema, continue usando o Unplug Guard."
     },
     "linux_unsupported": {
       "title": "Limite físico nativo não detectado no kernel Linux",
-      "summary": "Não foram encontradas interfaces `charge_control_end_threshold` ou `conservation_mode` neste dispositivo.",
+      "summary": "Não foram encontradas interfaces charge_control_end_threshold ou conservation_mode neste dispositivo.",
       "instructions": "Recomendamos manter o Unplug Guard ativo na bandeja para receber notificações nativas assim que a bateria atingir o limite configurado."
     },
     "lenovo_arm": {
@@ -124,5 +126,35 @@
   },
   "dashboard": {
     "autostart_label": "Iniciar com o sistema"
+  },
+  "battery_health": {
+    "title": "Saúde da Bateria",
+    "subtitle": "Relatório sob demanda de capacidade e desgaste do sistema.",
+    "btn_refresh": "Atualizar",
+    "btn_retry": "Tentar novamente",
+    "btn_export_html": "Exportar relatório completo (HTML)",
+    "last_updated": "Última leitura às {time}",
+    "loading_title": "Lendo relatório de bateria...",
+    "loading_desc": "Consultando capacidade e desgaste da bateria localmente no sistema.",
+    "empty_title": "Nenhuma bateria detectada",
+    "empty_desc": "Este dispositivo não informa uma bateria (desktop ou máquina virtual).",
+    "error_title": "Não foi possível ler a saúde da bateria",
+    "error_desc": "Não foi possível gerar o relatório de bateria do sistema agora. Tente novamente.",
+    "battery_header": "BATERIA {index} · {battery_id}",
+    "status_healthy": "Saudável",
+    "status_moderate": "Desgaste moderado",
+    "status_worn": "Desgaste acentuado",
+    "status_unavailable": "Indisponível",
+    "wear_summary": "Desgaste estimado: {wear}% em relação à capacidade de fábrica",
+    "metric_capacity": "Carga máxima / Fábrica",
+    "metric_wear": "Desgaste estimado",
+    "metric_cycles": "Contagem de ciclos",
+    "metric_hardware": "Fabricante / Química",
+    "not_available": "N/D",
+    "not_reported": "Não informado pelo fabricante",
+    "exporting": "Exportando relatório HTML...",
+    "export_filetype_html": "Relatório HTML",
+    "export_success": "Relatório HTML de bateria exportado com sucesso!",
+    "export_failed": "Não foi possível exportar o relatório HTML de bateria."
   }
 }

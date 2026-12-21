@@ -55,6 +55,7 @@ class UnplugGuardApp:
             on_open_settings=self._window.schedule_show_settings,
             on_toggle_pause=self._handle_toggle_pause,
             on_hardware_check=self._window.schedule_show_hardware_check,
+            on_battery_health=self._window.schedule_show_battery_health,
             on_about=self._window.schedule_show_about,
             on_quit=self.shutdown,
             get_status_text=self._get_status_text,

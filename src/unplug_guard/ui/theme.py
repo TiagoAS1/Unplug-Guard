@@ -28,6 +28,7 @@ COLOR_MUTED_FG = ("#878787", "#A6A6A6")
 COLOR_PRIMARY = ("#5DC9A5", "#5DC9A5")
 COLOR_PRIMARY_HOVER = ("#48B591", "#4AB894")
 COLOR_PRIMARY_FG = ("#0D0D0D", "#0D0D0D")
+COLOR_WARNING = ("#D9822B", "#F0A84B")
 COLOR_DESTRUCTIVE = ("#FF3838", "#FF3838")
 
 
@@ -80,6 +81,7 @@ __all__ = [
     "COLOR_PRIMARY_HOVER",
     "COLOR_SECONDARY",
     "COLOR_SECONDARY_HOVER",
+    "COLOR_WARNING",
     "get_assets_dir",
     "get_fonts_dir",
     "get_icon_path",
