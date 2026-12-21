@@ -5,6 +5,18 @@ All notable changes to **Unplug Guard** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-21
+
+### Added
+- **On-demand Battery Health report & view:** Added `core/battery_health.py` and `ui/views/battery_health_view.py` (accessible from the Dashboard and system tray) to inspect battery health percentage, estimated wear, full-charge vs. design capacity, cycle count, manufacturer, and chemistry on Windows (`powercfg.exe /batteryreport /xml` inside an automatically cleaned temporary directory, with optional full HTML export) and Linux (`/sys/class/power_supply/BAT*`). Battery `SerialNumber` fields are explicitly ignored for privacy (documented in [PRIVACY.md](PRIVACY.md)).
+- **Update channel detection (Microsoft Store, GitHub Releases, and local/dev):** Added `is_msix_package()`, `get_build_channel()`, and `get_microsoft_store_url()` in `platform/windows.py` (`ProductId=9NF79Z4NVZV4`). In Microsoft Store MSIX builds, `AboutView` informs that updates are managed by the Microsoft Store and opens the Store directly instead of querying the GitHub API.
+- **Deterministic unit test suite & CI integration:** Added 60 stdlib-only unit tests across `tests/test_battery_health.py`, `tests/test_battery_monitor.py`, `tests/test_config.py`, `tests/test_i18n.py`, `tests/test_updater.py`, and `tests/test_windows_platform.py`, and integrated `python -m unittest discover -s tests -v` into `.github/workflows/ci.yml` for Linux and Windows.
+
+### Fixed
+- **UI thread safety:** Removed `winfo_exists()` calls from background worker threads in `AboutView` and `BatteryHealthView`, marshaling UI updates strictly via `after(0, ...)` with `(tk.TclError, RuntimeError)` handling.
+- **Subprocess hardening:** Resolved `schtasks.exe` via `%SystemRoot%\System32` with `timeout=10` in `platform/autostart.py`, and added `timeout=5` with `TimeoutExpired` handling for Linux `notify-send` in `platform/tray.py`.
+- **Core guards, security & i18n polish:** Replaced runtime `assert` with an explicit guard clause in `core/battery_monitor.py`, restricted update `html_url` validation to `https://` in `core/updater.py`, localized the Windows HTML export filetype and hardware fallback string, and removed literal Markdown backticks from UI strings across `en-US`, `pt-BR`, and `es-ES`.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
@@ -20,4 +32,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Single-instance lock & silent autostart scripts:** Loopback TCP socket guard (`platform/instance_lock.py`), Windows Task Scheduler installer (`scripts/install_autostart.ps1`), Linux `systemd --user` installer with `--uninstall` support (`scripts/install_autostart.sh`), and icon generator (`scripts/generate_icons.py`).
 - **Multi-architecture CI/CD pipelines:** Automated validation in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and native `PyInstaller` release builds in [`.github/workflows/release.yml`](.github/workflows/release.yml) for `windows-x64`, `windows-arm64`, `linux-x64`, and `linux-arm64` with `SHA256SUMS.txt`.
 
+[0.2.0]: https://github.com/TiagoAS1/unplug-guard/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/TiagoAS1/unplug-guard/releases/tag/v0.1.0

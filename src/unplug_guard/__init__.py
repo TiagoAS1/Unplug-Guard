@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 __app_name__ = "Unplug Guard"
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 GITHUB_OWNER = "TiagoAS1"
 GITHUB_REPO = "unplug-guard"

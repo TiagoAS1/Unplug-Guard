@@ -22,7 +22,7 @@ APPMODEL_ERROR_NO_PACKAGE = 15700
 VALID_BUILD_CHANNELS: tuple[str, ...] = ("store", "github", "local")
 BUILD_CHANNEL: str | None = None
 
-MICROSOFT_STORE_PRODUCT_ID: str = ""
+MICROSOFT_STORE_PRODUCT_ID: str = "9NF79Z4NVZV4"
 MICROSOFT_STORE_UPDATES_URL = "ms-windows-store://downloadsandupdates"
 
 
