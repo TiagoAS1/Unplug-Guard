@@ -124,15 +124,18 @@ def _cleanup_legacy_windows_autostart() -> None:
     """Silently remove legacy Windows Scheduled Task and Startup folder shortcuts."""
     # 1. Remove legacy Scheduled Task created by scripts/install_autostart.ps1
     try:
+        system_root = os.environ.get("SystemRoot", r"C:\Windows")
+        schtasks_path = Path(system_root) / "System32" / "schtasks.exe"
         creation_flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         subprocess.run(
-            ["schtasks", "/Delete", "/TN", AUTOSTART_VALUE_NAME, "/F"],
+            [str(schtasks_path), "/Delete", "/TN", AUTOSTART_VALUE_NAME, "/F"],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            timeout=10,
             creationflags=creation_flags,
             check=False,
         )
-    except OSError as exc:
+    except (OSError, subprocess.TimeoutExpired) as exc:
         logger.debug("Could not invoke schtasks during legacy autostart cleanup: %s", exc)
 
     # 2. Remove any manual .lnk shortcuts in the user Startup folder

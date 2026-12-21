@@ -51,7 +51,7 @@ class HardwareReport:
         rendered = {
             "manufacturer": self.manufacturer or unknown,
             "model": self.product_name or unknown,
-            "arch": self.architecture or "unknown",
+            "arch": self.architecture or unknown,
             **self.params,
         }
         path_key = self.params.get("path_key")

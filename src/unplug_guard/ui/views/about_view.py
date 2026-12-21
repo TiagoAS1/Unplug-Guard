@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import tkinter as tk
 import webbrowser
 from typing import Callable
 
@@ -296,9 +297,8 @@ class AboutView(ctk.CTkFrame):
     def _run_update_check(self) -> None:
         result = check_for_updates(current_version=__version__)
         try:
-            if self.winfo_exists():
-                self.after(0, lambda r=result: self._apply_update_result(r))
-        except Exception:
+            self.after(0, lambda r=result: self._apply_update_result(r))
+        except (tk.TclError, RuntimeError):
             pass
 
     def _apply_update_result(self, result: UpdateCheckResult) -> None:
