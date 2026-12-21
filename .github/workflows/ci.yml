@@ -71,6 +71,7 @@ jobs:
               ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
 
           import unplug_guard
+          import unplug_guard.core.battery_health
           import unplug_guard.core.battery_monitor
           import unplug_guard.core.config
           import unplug_guard.core.hardware_check
@@ -84,11 +85,15 @@ jobs:
           import unplug_guard.ui.main_window
           import unplug_guard.ui.theme
           import unplug_guard.ui.views.about_view
+          import unplug_guard.ui.views.battery_health_view
           import unplug_guard.ui.views.dashboard_view
           import unplug_guard.ui.views.hardware_view
 
           print(f"[OK] Parsed {len(py_files)} files and imported all unplug_guard submodules")
           PY
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
 
       - name: Validate i18n locale parity
         run: |
@@ -210,7 +215,10 @@ jobs:
 
       - name: Run Windows module import smoke test
         run: |
-          python -c "import unplug_guard.main, unplug_guard.core.hardware_check, unplug_guard.core.battery_monitor, unplug_guard.core.updater, unplug_guard.platform.tray, unplug_guard.ui.main_window; print('[OK] Windows imports succeeded')"
+          python -c "import unplug_guard.main, unplug_guard.core.battery_health, unplug_guard.core.hardware_check, unplug_guard.core.battery_monitor, unplug_guard.core.updater, unplug_guard.platform.tray, unplug_guard.ui.main_window, unplug_guard.ui.views.battery_health_view; print('[OK] Windows imports succeeded')"
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
 
       - name: Build Windows onedir bundle with PyInstaller
         shell: pwsh
