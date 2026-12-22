@@ -16,6 +16,7 @@
     "open_settings": "Abrir Configuración",
     "pause_monitoring": "Pausar Monitoreo",
     "resume_monitoring": "Reanudar Monitoreo",
+    "battery_health": "Salud de la Batería",
     "check_hardware": "Verificar Soporte de Hardware",
     "about": "Acerca de",
     "quit": "Salir"
@@ -48,6 +49,7 @@
     "btn_test_notification": "Probar Notificación",
     "btn_save": "Guardar",
     "btn_check_hardware": "Verificar Soporte de Hardware",
+    "btn_battery_health": "Salud de la Batería",
     "btn_about": "Acerca de · v{version}",
     "feedback_test_sent": "¡Notificación de prueba enviada!",
     "feedback_test_failed": "No se pudo enviar la notificación nativa.",
@@ -69,11 +71,11 @@
     "linux_supported": {
       "title": "Soporte nativo de límite físico detectado en el kernel Linux",
       "summary": "Tu portátil expone control de límite de carga directamente mediante hardware/firmware en el kernel Linux. Puedes activar el corte físico de energía (recomendado) con TLP o desde la configuración de tu entorno de escritorio.",
-      "instructions": "Interfaces detectadas:\n{paths}\n\nCómo activarlo con TLP:\n1. Instala TLP (`sudo apt install tlp` o equivalente).\n2. Configura `STOP_CHARGE_THRESH_BAT0=80` en `/etc/tlp.conf`.\n3. Aplica con `sudo tlp setcharge`.\n\nSi prefieres solo alertas visuales sin modificar ajustes del sistema, sigue usando Unplug Guard."
+      "instructions": "Interfaces detectadas:\n{paths}\n\nCómo activarlo con TLP:\n1. Instala TLP (sudo apt install tlp o equivalente).\n2. Configura STOP_CHARGE_THRESH_BAT0=80 en /etc/tlp.conf.\n3. Aplica con sudo tlp setcharge.\n\nSi prefieres solo alertas visuales sin modificar ajustes del sistema, sigue usando Unplug Guard."
     },
     "linux_unsupported": {
       "title": "No se detectó límite físico nativo en el kernel Linux",
-      "summary": "No se encontraron interfaces `charge_control_end_threshold` ni `conservation_mode` en este dispositivo.",
+      "summary": "No se encontraron interfaces charge_control_end_threshold ni conservation_mode en este dispositivo.",
       "instructions": "Recomendamos mantener Unplug Guard activo en la bandeja del sistema para recibir notificaciones nativas en cuanto la batería alcance el límite configurado."
     },
     "lenovo_arm": {
@@ -110,8 +112,11 @@
     "description": "Monitor ligero de batería en la bandeja del sistema que ayuda a preservar la vida útil de la batería con alertas al límite de carga.",
     "updates_heading": "Actualizaciones",
     "btn_check_updates": "Buscar Actualizaciones",
+    "btn_open_store": "Abrir Microsoft Store",
     "btn_download_update": "Descargar Actualización",
     "status_checking": "Buscando actualizaciones...",
+    "status_store_managed": "Las actualizaciones se gestionan automáticamente mediante Microsoft Store.",
+    "status_local_dev": "Ejecución local de desarrollo (comprobación manual disponible).",
     "status_up_to_date": "Ya tienes la última versión (v{version}).",
     "status_update_available": "Nueva versión disponible: v{version}",
     "status_error": "No se pudo buscar actualizaciones en este momento.",
@@ -124,5 +129,35 @@
   },
   "dashboard": {
     "autostart_label": "Iniciar con el sistema"
+  },
+  "battery_health": {
+    "title": "Salud de la Batería",
+    "subtitle": "Informe bajo demanda de capacidad y desgaste del sistema.",
+    "btn_refresh": "Actualizar",
+    "btn_retry": "Intentar de nuevo",
+    "btn_export_html": "Exportar informe completo (HTML)",
+    "last_updated": "Última lectura a las {time}",
+    "loading_title": "Leyendo informe de batería...",
+    "loading_desc": "Consultando capacidad y desgaste de la batería localmente en el sistema.",
+    "empty_title": "No se detectó batería",
+    "empty_desc": "Este dispositivo no informa una batería (escritorio o máquina virtual).",
+    "error_title": "No se pudo leer la salud de la batería",
+    "error_desc": "No se pudo generar el informe de batería del sistema ahora. Inténtalo de nuevo.",
+    "battery_header": "BATERÍA {index} · {battery_id}",
+    "status_healthy": "Saludable",
+    "status_moderate": "Desgaste moderado",
+    "status_worn": "Desgaste acentuado",
+    "status_unavailable": "No disponible",
+    "wear_summary": "Desgaste estimado: {wear}% respecto a la capacidad de fábrica",
+    "metric_capacity": "Carga máxima / Fábrica",
+    "metric_wear": "Desgaste estimado",
+    "metric_cycles": "Ciclos de carga",
+    "metric_hardware": "Fabricante / Química",
+    "not_available": "N/D",
+    "not_reported": "No informado por el fabricante",
+    "exporting": "Exportando informe HTML...",
+    "export_filetype_html": "Informe HTML",
+    "export_success": "¡Informe HTML de batería exportado correctamente!",
+    "export_failed": "No se pudo exportar el informe HTML de batería."
   }
 }

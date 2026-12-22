@@ -143,7 +143,7 @@ def check_for_updates(
     raw_html_url = payload.get("html_url")
     release_url = (
         raw_html_url.strip()
-        if isinstance(raw_html_url, str) and raw_html_url.strip().startswith(("https://", "http://"))
+        if isinstance(raw_html_url, str) and raw_html_url.strip().startswith("https://")
         else GITHUB_RELEASES_URL
     )
     normalized_latest = _normalize_display_version(raw_tag)

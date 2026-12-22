@@ -1,4 +1,4 @@
-name: Release — Multi-Architecture Builds
+name: Release - Multi-Architecture Builds
 
 on:
   push:

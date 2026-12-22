@@ -1,4 +1,4 @@
-"""Windows-specific platform helpers (AppUserModelID registration for toast icons)."""
+"""Windows-specific platform helpers (MSIX detection, build channel, and Win32 AUMID)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,62 @@ from unplug_guard import (
 logger = logging.getLogger(__name__)
 
 AUMID = "UnplugGuard.App"
+
+ERROR_INSUFFICIENT_BUFFER = 122
+APPMODEL_ERROR_NO_PACKAGE = 15700
+
+VALID_BUILD_CHANNELS: tuple[str, ...] = ("store", "github", "local")
+BUILD_CHANNEL: str | None = None
+
+MICROSOFT_STORE_PRODUCT_ID: str = "9NF79Z4NVZV4"
+MICROSOFT_STORE_UPDATES_URL = "ms-windows-store://downloadsandupdates"
+
+
+def is_msix_package() -> bool:
+    """Return True only when running as a frozen Windows MSIX/Store package."""
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return False
+
+    try:
+        import ctypes
+
+        length = ctypes.c_uint32(0)
+        result = ctypes.windll.kernel32.GetCurrentPackageFullName(
+            ctypes.byref(length), None
+        )
+    except (AttributeError, OSError) as exc:
+        logger.debug("Could not query MSIX package identity: %s", exc)
+        return False
+
+    if result == ERROR_INSUFFICIENT_BUFFER:
+        return True
+    if result == APPMODEL_ERROR_NO_PACKAGE:
+        return False
+
+    logger.debug("Unexpected GetCurrentPackageFullName return code: %s", result)
+    return False
+
+
+def get_build_channel() -> str:
+    """Resolve the active distribution channel ('store', 'github', or 'local')."""
+    if not getattr(sys, "frozen", False):
+        return "local"
+
+    if isinstance(BUILD_CHANNEL, str):
+        override = BUILD_CHANNEL.strip().lower()
+        if override in VALID_BUILD_CHANNELS:
+            return override
+
+    return "store" if is_msix_package() else "github"
+
+
+def get_microsoft_store_url(product_id: str | None = None) -> str:
+    """Return the Microsoft Store URI for the app PDP or the Store updates page."""
+    raw_id = MICROSOFT_STORE_PRODUCT_ID if product_id is None else product_id
+    cleaned = raw_id.strip() if isinstance(raw_id, str) else ""
+    if cleaned:
+        return f"ms-windows-store://pdp/?ProductId={cleaned}"
+    return MICROSOFT_STORE_UPDATES_URL
 
 
 def register_windows_aumid() -> None:

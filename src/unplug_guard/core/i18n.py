@@ -11,6 +11,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from unplug_guard import resolve_bundled_path
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_LANGUAGE = "en-US"
@@ -24,15 +26,11 @@ _initialized: bool = False
 
 def get_locales_dir() -> Path:
     """Return the directory containing locale JSON files (supports dev and PyInstaller)."""
-    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-        meipass_dir = Path(sys._MEIPASS)  # type: ignore[attr-defined]
-        for candidate in (
-            meipass_dir / "unplug_guard" / "locales",
-            meipass_dir / "locales",
-        ):
-            if candidate.is_dir():
-                return candidate
-    return Path(__file__).resolve().parents[1] / "locales"
+    return resolve_bundled_path(
+        Path("unplug_guard") / "locales",
+        "locales",
+        is_dir=True,
+    )
 
 
 def _load_locale_file(path: Path) -> dict[str, Any] | None:
@@ -140,8 +138,8 @@ def _get_os_locale_candidates() -> list[str]:
             norm = _normalize_locale_tag(win_tag)
             if norm:
                 candidates.append(norm)
-        except Exception:
-            pass
+        except (AttributeError, OSError) as exc:
+            logger.debug("Could not query Windows UI language: %s", exc)
 
     # 3. Python standard locale.getlocale()
     try:
@@ -149,8 +147,8 @@ def _get_os_locale_candidates() -> list[str]:
         norm = _normalize_locale_tag(loc_code)
         if norm:
             candidates.append(norm)
-    except Exception:
-        pass
+    except (locale.Error, ValueError, TypeError) as exc:
+        logger.debug("Could not read Python locale: %s", exc)
 
     return candidates
 

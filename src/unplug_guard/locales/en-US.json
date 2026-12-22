@@ -16,6 +16,7 @@
     "open_settings": "Open Settings",
     "pause_monitoring": "Pause Monitoring",
     "resume_monitoring": "Resume Monitoring",
+    "battery_health": "Battery Health",
     "check_hardware": "Check Hardware Support",
     "about": "About",
     "quit": "Quit"
@@ -48,6 +49,7 @@
     "btn_test_notification": "Test Notification",
     "btn_save": "Save",
     "btn_check_hardware": "Check Hardware Support",
+    "btn_battery_health": "Battery Health",
     "btn_about": "About · v{version}",
     "feedback_test_sent": "Test notification sent!",
     "feedback_test_failed": "Could not send native notification.",
@@ -69,11 +71,11 @@
     "linux_supported": {
       "title": "Native physical charge limit detected in Linux kernel",
       "summary": "Your laptop exposes hardware/firmware charge limit control directly through the Linux kernel. You can enable physical power cutoff (recommended) via TLP or your desktop environment's power settings.",
-      "instructions": "Detected interfaces:\n{paths}\n\nHow to enable via TLP:\n1. Install TLP (`sudo apt install tlp` or equivalent).\n2. Set `STOP_CHARGE_THRESH_BAT0=80` in `/etc/tlp.conf`.\n3. Apply with `sudo tlp setcharge`.\n\nIf you prefer lightweight visual alerts without changing system settings, keep using Unplug Guard."
+      "instructions": "Detected interfaces:\n{paths}\n\nHow to enable via TLP:\n1. Install TLP (sudo apt install tlp or equivalent).\n2. Set STOP_CHARGE_THRESH_BAT0=80 in /etc/tlp.conf.\n3. Apply with sudo tlp setcharge.\n\nIf you prefer lightweight visual alerts without changing system settings, keep using Unplug Guard."
     },
     "linux_unsupported": {
       "title": "Native physical charge limit not detected in Linux kernel",
-      "summary": "No `charge_control_end_threshold` or `conservation_mode` sysfs interfaces were found on this device.",
+      "summary": "No charge_control_end_threshold or conservation_mode sysfs interfaces were found on this device.",
       "instructions": "We recommend keeping Unplug Guard running in the system tray to receive native notifications as soon as your battery reaches the configured limit."
     },
     "lenovo_arm": {
@@ -110,8 +112,11 @@
     "description": "Lightweight system-tray battery monitor that helps preserve battery lifespan with timely charge-limit alerts.",
     "updates_heading": "Updates",
     "btn_check_updates": "Check for Updates",
+    "btn_open_store": "Open Microsoft Store",
     "btn_download_update": "Download Update",
     "status_checking": "Checking for updates...",
+    "status_store_managed": "Updates are managed automatically by Microsoft Store.",
+    "status_local_dev": "Local development build (manual check available).",
     "status_up_to_date": "You are up to date (v{version}).",
     "status_update_available": "New version available: v{version}",
     "status_error": "Unable to check for updates right now.",
@@ -124,5 +129,35 @@
   },
   "dashboard": {
     "autostart_label": "Start with system"
+  },
+  "battery_health": {
+    "title": "Battery Health",
+    "subtitle": "On-demand capacity and wear report from your system.",
+    "btn_refresh": "Refresh",
+    "btn_retry": "Try Again",
+    "btn_export_html": "Export full report (HTML)",
+    "last_updated": "Last updated at {time}",
+    "loading_title": "Reading battery report...",
+    "loading_desc": "Querying system battery capacity and wear metrics locally.",
+    "empty_title": "No battery detected",
+    "empty_desc": "This device does not report a battery (desktop or virtual machine).",
+    "error_title": "Could not read battery health",
+    "error_desc": "The system battery report could not be generated right now. Please try again.",
+    "battery_header": "BATTERY {index} · {battery_id}",
+    "status_healthy": "Healthy",
+    "status_moderate": "Moderate wear",
+    "status_worn": "Significant wear",
+    "status_unavailable": "Unavailable",
+    "wear_summary": "Estimated wear: {wear}% of original design capacity",
+    "metric_capacity": "Full charge / Design",
+    "metric_wear": "Estimated wear",
+    "metric_cycles": "Cycle count",
+    "metric_hardware": "Manufacturer / Chemistry",
+    "not_available": "N/A",
+    "not_reported": "Not reported by manufacturer",
+    "exporting": "Exporting HTML report...",
+    "export_filetype_html": "HTML Report",
+    "export_success": "HTML battery report exported successfully!",
+    "export_failed": "Could not export HTML battery report."
   }
 }

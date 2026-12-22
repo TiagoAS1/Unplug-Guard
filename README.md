@@ -1,5 +1,9 @@
 # Unplug Guard
 
+[![Microsoft Store](https://img.shields.io/badge/Microsoft_Store-Download-0078D4?logo=microsoft&logoColor=white)](https://apps.microsoft.com/store/detail/9NF79Z4NVZV4?cid=DevShareMWAPCS)
+[![GitHub Release](https://img.shields.io/github/v/release/TiagoAS1/unplug-guard?label=GitHub%20Releases)](https://github.com/TiagoAS1/unplug-guard/releases)
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-5DC9A5.svg)](LICENSE)
+
 Lightweight battery monitor for **Windows** and **Linux** that runs quietly in the **System Tray**, tracks charge level and power state, and sends a native OS notification when your battery reaches a configured threshold (default: **80%**) to help preserve battery cycles and long-term lifespan.
 
 <p align="center">
@@ -12,26 +16,35 @@ Lightweight battery monitor for **Windows** and **Linux** that runs quietly in t
 
 - **Silent background monitoring with hysteresis:** Low memory and CPU footprint with hysteresis logic so you are notified once per charging cycle (with optional low-battery alerts).
 - **Initial hardware diagnostics:** Detects native Linux kernel physical charge-limit interfaces (`/sys/class/power_supply/`) and guides Windows users to official OEM utilities (Lenovo Vantage, MyASUS, Dell Power Manager / MyDell, Samsung Settings, Acer Care Center), including dedicated detection for 1st-gen **Lenovo ARM64 (Snapdragon)** laptops.
-- **Single-window modular UI:** Native `CustomTkinter` interface styled via external JSON Design Tokens (`theme_ds.json`), with Light, Dark, and System appearance modes and seamless internal navigation between **Dashboard** (`DashboardView`), **Hardware Diagnostics** (`HardwareView`), and **About** (`AboutView`).
-- **Privacy-first update checks:** Zero background network traffic on startup. Check for newer versions on demand inside the **About** view via GitHub Releases and download directly from your browser.
+- **On-demand Battery Health diagnostics:** Inspect design capacity, full-charge capacity, estimated wear, cycle count, manufacturer, and chemistry locally on Windows (`powercfg.exe /batteryreport /xml`, with optional HTML report export) and Linux (`/sys/class/power_supply/BAT*`). Battery serial numbers are never read or exposed.
+- **Single-window modular UI:** Native `CustomTkinter` interface styled via external JSON Design Tokens (`theme_ds.json`), with Light, Dark, and System appearance modes and seamless internal navigation between **Dashboard** (`DashboardView`), **Battery Health** (`BatteryHealthView`), **Hardware Diagnostics** (`HardwareView`), and **About** (`AboutView`).
+- **Privacy-first update channels:** Zero background network traffic on startup. The Microsoft Store edition delegates updates automatically to the Microsoft Store; standalone GitHub Releases builds let you check for newer versions on demand inside the **About** view.
 - **Plug-and-play internationalization (i18n):** Native support for **English (`en-US`)**, **Português (`pt-BR`)**, and **Español (`es-ES`)**, with automatic OS language detection and live in-app switching.
 
 ---
 
-## Installation
+## Download & Installation
 
-### Option 1: Pre-built Releases (Recommended for End Users)
+### Option 1: Microsoft Store (Recommended for Windows)
+
+Install **Unplug Guard** directly from the **[Microsoft Store](https://apps.microsoft.com/store/detail/9NF79Z4NVZV4?cid=DevShareMWAPCS)** (supports Windows x64 and ARM64).
+
+In the Microsoft Store edition, updates are managed automatically by the Microsoft Store, so you do not need to download archives manually.
+
+---
+
+### Option 2: Pre-built Releases (GitHub Releases)
 
 Download the latest standalone archive for your OS and architecture directly from **[GitHub Releases](https://github.com/TiagoAS1/unplug-guard/releases)**:
 
-- **Windows:** `UnplugGuard-vX.Y.Z-windows-x64.zip` or `UnplugGuard-vX.Y.Z-windows-arm64.zip`
+- **Windows (Portable):** `UnplugGuard-vX.Y.Z-windows-x64.zip` or `UnplugGuard-vX.Y.Z-windows-arm64.zip`
 - **Linux:** `UnplugGuard-vX.Y.Z-linux-x64.tar.gz` or `UnplugGuard-vX.Y.Z-linux-arm64.tar.gz`
 
 Extract the archive and run `UnplugGuard.exe` (Windows) or `./UnplugGuard` (Linux). Verify archive integrity anytime against the attached `SHA256SUMS.txt`.
 
 ---
 
-### Option 2: Install from Source (`.venv`)
+### Option 3: Install from Source (`.venv`)
 
 #### 1. Prerequisites
 

@@ -9,7 +9,14 @@ import customtkinter as ctk
 
 from unplug_guard import __app_name__, __version__
 from unplug_guard.core.battery_monitor import BatteryStatus
-from unplug_guard.core.config import AppConfig
+from unplug_guard.core.config import (
+    DEFAULT_CHECK_INTERVAL_SECONDS,
+    MAX_CHARGE_LIMIT,
+    MAX_LOW_LIMIT,
+    MIN_CHARGE_LIMIT,
+    MIN_LOW_LIMIT,
+    AppConfig,
+)
 from unplug_guard.core.hardware_check import HardwareReport
 from unplug_guard.core.i18n import (
     AUTO_LANGUAGE,
@@ -44,6 +51,8 @@ APPEARANCE_KEYS: list[tuple[str, str]] = [
     ("window.appearance_dark", "Dark"),
 ]
 
+FEEDBACK_DURATION_MS = 3500
+
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +69,7 @@ class DashboardView(ctk.CTkFrame):
         on_test_notification: Callable[[], bool],
         on_open_hardware: Callable[[], None],
         on_open_about: Callable[[], None],
+        on_open_battery_health: Callable[[], None] | None = None,
         get_autostart_enabled: Callable[[], bool] | None = None,
         on_toggle_autostart: Callable[[bool], bool] | None = None,
     ) -> None:
@@ -70,6 +80,7 @@ class DashboardView(ctk.CTkFrame):
         self._on_test_notification = on_test_notification
         self._on_open_hardware = on_open_hardware
         self._on_open_about = on_open_about
+        self._on_open_battery_health = on_open_battery_health or (lambda: None)
         self._get_autostart_enabled = get_autostart_enabled or (lambda: False)
         self._on_toggle_autostart = on_toggle_autostart or (lambda _enabled: False)
         self._feedback_after_id: str | None = None
@@ -174,14 +185,31 @@ class DashboardView(ctk.CTkFrame):
         self._battery_progress.set(0)
         self._battery_progress.pack(fill="x", padx=16, pady=(0, 8))
 
+        status_bottom = ctk.CTkFrame(status_card, fg_color="transparent", border_width=0)
+        status_bottom.pack(fill="x", padx=16, pady=(0, 12))
+
         self._device_model_label = ctk.CTkLabel(
-            status_card,
+            status_bottom,
             text=t("window.device_label", device=self._hardware_report.device_label),
             font=ctk.CTkFont(size=11),
             text_color=COLOR_MUTED_FG,
             anchor="w",
         )
-        self._device_model_label.pack(fill="x", padx=16, pady=(0, 12))
+        self._device_model_label.pack(side="left", fill="x", expand=True)
+
+        ctk.CTkButton(
+            status_bottom,
+            text=t("window.btn_battery_health"),
+            height=26,
+            width=124,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            fg_color=COLOR_SECONDARY,
+            hover_color=COLOR_SECONDARY_HOVER,
+            text_color=COLOR_FG,
+            border_width=1,
+            border_color=COLOR_BORDER,
+            command=self._on_open_battery_health,
+        ).pack(side="right", padx=(8, 0))
 
         # Charge Limit & Monitoring Settings Card
         cfg_card = ctk.CTkFrame(
@@ -213,9 +241,9 @@ class DashboardView(ctk.CTkFrame):
 
         self._charge_limit_slider = ctk.CTkSlider(
             cfg_card,
-            from_=50,
-            to=100,
-            number_of_steps=50,
+            from_=MIN_CHARGE_LIMIT,
+            to=MAX_CHARGE_LIMIT,
+            number_of_steps=MAX_CHARGE_LIMIT - MIN_CHARGE_LIMIT,
             command=self._handle_limit_slider_change,
         )
         self._charge_limit_slider.set(self._config.charge_limit)
@@ -235,7 +263,7 @@ class DashboardView(ctk.CTkFrame):
         self._interval_var = ctk.StringVar(
             value=self._interval_secs_to_label.get(
                 self._config.check_interval_seconds,
-                self._interval_secs_to_label[60],
+                self._interval_secs_to_label[DEFAULT_CHECK_INTERVAL_SECONDS],
             )
         )
         self._interval_menu = ctk.CTkOptionMenu(
@@ -317,9 +345,9 @@ class DashboardView(ctk.CTkFrame):
 
         self._low_limit_slider = ctk.CTkSlider(
             cfg_card,
-            from_=5,
-            to=50,
-            number_of_steps=45,
+            from_=MIN_LOW_LIMIT,
+            to=MAX_LOW_LIMIT,
+            number_of_steps=MAX_LOW_LIMIT - MIN_LOW_LIMIT,
             command=self._handle_low_slider_change,
         )
         self._low_limit_slider.set(self._config.low_limit)
@@ -438,7 +466,7 @@ class DashboardView(ctk.CTkFrame):
             self._appearance_var.get(), "System"
         )
         selected_interval = self._interval_label_to_secs.get(
-            self._interval_var.get(), 60
+            self._interval_var.get(), DEFAULT_CHECK_INTERVAL_SECONDS
         )
 
         language_changed = selected_lang_code != self._config.language
@@ -481,7 +509,7 @@ class DashboardView(ctk.CTkFrame):
         self._interval_var.set(
             self._interval_secs_to_label.get(
                 self._config.check_interval_seconds,
-                self._interval_secs_to_label[60],
+                self._interval_secs_to_label[DEFAULT_CHECK_INTERVAL_SECONDS],
             )
         )
         self._language_var.set(
@@ -542,5 +570,5 @@ class DashboardView(ctk.CTkFrame):
             text_color=COLOR_DESTRUCTIVE if is_error else COLOR_PRIMARY,
         )
         self._feedback_after_id = self.after(
-            3500, lambda: self._feedback_label.configure(text="")
+            FEEDBACK_DURATION_MS, lambda: self._feedback_label.configure(text="")
         )

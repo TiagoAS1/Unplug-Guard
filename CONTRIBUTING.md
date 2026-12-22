@@ -1,6 +1,6 @@
 # Contributing to Unplug Guard
 
-Thank you for your interest in contributing to **Unplug Guard**! Contributions of all kinds are welcome — from laptop hardware compatibility reports to UI refinements, translations, and bug fixes.
+Thank you for your interest in contributing to **Unplug Guard**! Contributions of all kinds are welcome, from laptop hardware compatibility reports to UI refinements, translations, and bug fixes.
 
 ---
 
@@ -58,7 +58,7 @@ Before adding features or fixing bugs, review **[ARCHITECTURE.md](ARCHITECTURE.m
 - **Thread safety (critical):**
   - All `CustomTkinter` widget creation and manipulation must run strictly on the **main thread**.
   - UI updates triggered from background threads (`BatteryMonitor`, `pystray`, or `AboutView` update checks) must be dispatched via `after(0, ...)`.
-  - Never destroy the `CTk` instance on `WM_DELETE_WINDOW` — call `withdraw()` to hide into the system tray.
+  - Never destroy the `CTk` instance on `WM_DELETE_WINDOW`; call `withdraw()` to hide into the system tray.
 - **Zero admin privileges:** Hardware diagnostics in [`src/unplug_guard/core/hardware_check.py`](src/unplug_guard/core/hardware_check.py) must never require administrator or root elevation.
 - **Line endings & hygiene:** Save all text files (`.py`, `.json`, `.sh`, `.yml`, `.md`) with Unix **LF (`\n`)** line endings. Run quick validations with `python -B -c "..."` to avoid leaving `__pycache__/` or temporary files in the repository.
 

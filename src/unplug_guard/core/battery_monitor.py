@@ -133,7 +133,8 @@ class BatteryMonitor:
             return False
 
     def _evaluate_notifications(self, status: BatteryStatus, cfg: AppConfig) -> None:
-        assert status.percent is not None
+        if status.percent is None:
+            return
 
         # High charge limit hysteresis:
         # Notify once when plugged in and percent >= charge_limit.

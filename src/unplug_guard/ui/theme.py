@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import logging
-import sys
 from pathlib import Path
 
 import customtkinter as ctk
@@ -13,6 +12,7 @@ from unplug_guard import (
     get_fonts_dir,
     get_icon_path,
     get_notification_icon_path,
+    resolve_bundled_path,
 )
 
 logger = logging.getLogger(__name__)
@@ -28,20 +28,18 @@ COLOR_MUTED_FG = ("#878787", "#A6A6A6")
 COLOR_PRIMARY = ("#5DC9A5", "#5DC9A5")
 COLOR_PRIMARY_HOVER = ("#48B591", "#4AB894")
 COLOR_PRIMARY_FG = ("#0D0D0D", "#0D0D0D")
+COLOR_WARNING = ("#D9822B", "#F0A84B")
 COLOR_DESTRUCTIVE = ("#FF3838", "#FF3838")
 
 
 def get_theme_path() -> Path:
     """Return the absolute path to theme_ds.json (supports dev and PyInstaller)."""
-    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
-        meipass_dir = Path(sys._MEIPASS)  # type: ignore[attr-defined]
-        for candidate in (
-            meipass_dir / "unplug_guard" / "ui" / "theme_ds.json",
-            meipass_dir / "theme_ds.json",
-        ):
-            if candidate.is_file():
-                return candidate
-    return Path(__file__).resolve().parent / "theme_ds.json"
+    return resolve_bundled_path(
+        Path("unplug_guard") / "ui" / "theme_ds.json",
+        Path("ui") / "theme_ds.json",
+        "theme_ds.json",
+        is_dir=False,
+    )
 
 
 def load_custom_fonts() -> list[str]:
@@ -80,6 +78,7 @@ __all__ = [
     "COLOR_PRIMARY_HOVER",
     "COLOR_SECONDARY",
     "COLOR_SECONDARY_HOVER",
+    "COLOR_WARNING",
     "get_assets_dir",
     "get_fonts_dir",
     "get_icon_path",
