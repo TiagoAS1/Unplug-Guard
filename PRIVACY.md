@@ -41,7 +41,8 @@ All core functionality runs **100% locally** on your device:
 
 Unplug Guard makes **no automatic network requests** on startup or in the background.
 
-- **Manual "Check for Updates" (About view):** Only when you explicitly click **Check for Updates** in the **About** screen does the app send a single HTTPS `GET` request to the public GitHub Releases API (`https://api.github.com/repos/TiagoAS1/unplug-guard/releases/latest`) with a standard `User-Agent: Unplug-Guard/<version>` header to check whether a newer release tag exists. The app never automatically downloads or executes installers; if an update is available, clicking **Download Update** opens the GitHub Releases page in your default web browser.
+- **Microsoft Store edition:** In the Microsoft Store (MSIX) version, the **About** screen does **not** query the GitHub API. Clicking the update button opens the Microsoft Store (`ms-windows-store://`) so updates are managed directly by the Store.
+- **Manual "Check for Updates" (GitHub Releases / local builds):** Only when you explicitly click **Check for Updates** in the **About** screen does the app send a single HTTPS `GET` request to the public GitHub Releases API (`https://api.github.com/repos/TiagoAS1/unplug-guard/releases/latest`) with a standard `User-Agent: Unplug-Guard/<version>` header to check whether a newer release tag exists. The app never automatically downloads or executes installers; if an update is available, clicking **Download Update** opens the GitHub Releases page in your default web browser.
 - **External links (About view):** The **About** screen includes optional buttons that open external websites in your default web browser only when you click them:
   - **Star on GitHub:** GitHub repository (`https://github.com/TiagoAS1/unplug-guard`)
   - **Contribute:** Contributing guide on GitHub (`https://github.com/TiagoAS1/unplug-guard/blob/main/CONTRIBUTING.md`)
@@ -61,7 +62,7 @@ Because Unplug Guard does not collect any personal information from anyone, it d
 
 If this Privacy Policy is updated in a future release, the revised version will be published in the public repository with an updated **Last updated** date at:
 
-https://github.com/TiagoAS1/Unplug-Guard/blob/main/PRIVACY.md
+https://github.com/TiagoAS1/unplug-guard/blob/main/PRIVACY.md
 
 ---
 
@@ -69,4 +70,4 @@ https://github.com/TiagoAS1/Unplug-Guard/blob/main/PRIVACY.md
 
 If you have questions or concerns about this Privacy Policy or how Unplug Guard handles local data, please open an issue on GitHub:
 
-https://github.com/TiagoAS1/Unplug-Guard/issues
+https://github.com/TiagoAS1/unplug-guard/issues
