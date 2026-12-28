@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import tkinter as tk
 from typing import Callable
 
 import customtkinter as ctk
@@ -497,8 +498,8 @@ class DashboardView(ctk.CTkFrame):
         if self._feedback_after_id is not None:
             try:
                 self.after_cancel(self._feedback_after_id)
-            except Exception:
-                pass
+            except (tk.TclError, RuntimeError) as exc:
+                logger.debug("Could not cancel dashboard feedback timer: %s", exc)
             self._feedback_after_id = None
 
     def sync_config(self, config: AppConfig) -> None:

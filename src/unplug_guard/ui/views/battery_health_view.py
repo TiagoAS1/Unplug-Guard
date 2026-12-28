@@ -220,8 +220,8 @@ class BatteryHealthView(ctk.CTkFrame):
         if self._feedback_after_id is not None:
             try:
                 self.after_cancel(self._feedback_after_id)
-            except Exception:
-                pass
+            except (tk.TclError, RuntimeError) as exc:
+                logger.debug("Could not cancel battery health feedback timer: %s", exc)
             self._feedback_after_id = None
 
     # ------------------------------------------------------------------

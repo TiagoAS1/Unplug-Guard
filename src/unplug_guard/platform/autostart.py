@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from unplug_guard import __app_name__, get_base_dir, get_icon_path
+from unplug_guard.platform.windows import is_msix_package
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,12 @@ def _is_linux_autostart_enabled(desktop_path: Path) -> bool:
 def is_autostart_enabled() -> bool:
     """Return True if Unplug Guard is currently configured to start with the OS."""
     if sys.platform == "win32":
+        if is_msix_package():
+            logger.debug(
+                "MSIX package autostart is managed via Windows Startup Apps "
+                "(AppxManifest StartupTask 'UnplugGuardStartup'); skipping HKCU Run read."
+            )
+            return False
         return _read_windows_autostart_value() is not None
 
     if sys.platform.startswith("linux"):
@@ -173,6 +180,13 @@ def _cleanup_legacy_windows_autostart() -> None:
 def set_autostart(enabled: bool) -> bool:
     """Enable or disable OS autostart for the current user without requiring admin rights."""
     if sys.platform == "win32":
+        if is_msix_package():
+            logger.info(
+                "Skipping HKCU Run and legacy autostart cleanup in MSIX build "
+                "(managed by Windows Startup Apps 'UnplugGuardStartup')."
+            )
+            return False
+
         import winreg  # type: ignore[import-not-found]
 
         try:
@@ -223,6 +237,10 @@ def set_autostart(enabled: bool) -> bool:
 
 def sync_autostart_path() -> None:
     """Silently refresh the stored autostart command if enabled and the app path moved."""
+    if sys.platform == "win32" and is_msix_package():
+        logger.debug("Skipping autostart path sync inside MSIX package.")
+        return
+
     if not is_autostart_enabled():
         return
 
