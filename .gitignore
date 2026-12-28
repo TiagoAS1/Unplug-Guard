@@ -9,8 +9,12 @@ __pycache__/
 *$py.class
 *.egg-info/
 dist/
+dist-msix/
 build/
 *.spec
+*.msix
+*.msixbundle
+*.appx
 .pytest_cache/
 
 # Local config, logs & IDE

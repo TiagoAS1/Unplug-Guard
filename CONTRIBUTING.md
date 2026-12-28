@@ -39,12 +39,12 @@ python -m unplug_guard.main
 Before adding features or fixing bugs, review **[ARCHITECTURE.md](ARCHITECTURE.md)** and place new code in the appropriate layer:
 
 - **`src/unplug_guard/core/`** (Domain & Application Logic):
-  - Battery monitoring (`battery_monitor.py`), configuration persistence (`config.py`), hardware diagnostics (`hardware_check.py`), i18n (`i18n.py`), and update checks (`updater.py`).
+  - Battery health reader (`battery_health.py`), battery monitoring (`battery_monitor.py`), configuration persistence (`config.py`), hardware diagnostics (`hardware_check.py`), i18n (`i18n.py`), and update checks (`updater.py`).
   - **Strict rule:** Modules in `core/` must **never** import `tkinter`, `customtkinter`, `pystray`, `unplug_guard.ui`, or `unplug_guard.platform`.
 - **`src/unplug_guard/platform/`** (OS Integrations):
-  - Single-instance lock (`instance_lock.py`), system tray and native notifications (`tray.py`), and Windows AUMID registration (`windows.py`).
+  - Lazy package exports (`__init__.py` for headless X11 safety), autostart with MSIX guard (`autostart.py`), single-instance lock (`instance_lock.py`), system tray and native notifications (`tray.py`), and MSIX detection / build channels / Windows AUMID (`windows.py`).
 - **`src/unplug_guard/ui/`** (Presentation Layer):
-  - Shared tokens and resource loaders (`theme.py`, `theme_ds.json`), thin window shell (`main_window.py`), and symmetric `CTkFrame` views under `src/unplug_guard/ui/views/` (`dashboard_view.py`, `hardware_view.py`, `about_view.py`).
+  - Shared tokens and resource loaders (`theme.py`, `theme_ds.json`), thin window shell (`main_window.py`), and symmetric `CTkFrame` views under `src/unplug_guard/ui/views/` (`dashboard_view.py`, `battery_health_view.py`, `hardware_view.py`, `about_view.py`).
 - **`src/unplug_guard/main.py`** (Composition Root):
   - Instantiates and wires the layers together without embedding business logic or UI widgets.
 
@@ -81,10 +81,19 @@ Unplug Guard discovers translations dynamically from JSON files in `src/unplug_g
 
 ---
 
-## 6. Pull Request Workflow
+## 6. Testing & Pull Request Workflow
+
+Run the deterministic unit test suite locally using the virtual environment interpreter:
+
+```powershell
+# Windows:
+.venv\Scripts\python.exe -m unittest discover -s tests -v
+# Linux / macOS:
+.venv/bin/python -m unittest discover -s tests -v
+```
 
 1. Create a descriptive branch from `main` (e.g., `feat/add-french-locale`, `fix/battery-hysteresis`).
-2. Validate Python syntax, layer isolation, i18n parity, `theme_ds.json` schema, and `LF` line endings before opening the PR.
+2. Validate unit tests, Python syntax, layer isolation, i18n parity, `theme_ds.json` schema, and `LF` line endings before opening the PR.
 3. Clearly describe your changes and which OS(es) (Windows / Linux) you tested on.
 
 ---
