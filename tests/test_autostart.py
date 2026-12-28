@@ -83,9 +83,10 @@ class TestAutostartLegacyCleanup(unittest.TestCase):
             # Assert
             mock_run.assert_called_once()
             args, kwargs = mock_run.call_args
+            expected_schtasks = str(Path(r"C:\Windows") / "System32" / "schtasks.exe")
             self.assertEqual(
                 args[0],
-                [r"C:\Windows\System32\schtasks.exe", "/Delete", "/TN", "UnplugGuard", "/F"],
+                [expected_schtasks, "/Delete", "/TN", "UnplugGuard", "/F"],
             )
             self.assertEqual(kwargs.get("timeout"), 10)
             self.assertFalse(kwargs.get("check"))

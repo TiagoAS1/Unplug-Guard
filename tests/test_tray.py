@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
+import importlib
 import subprocess
 import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from unplug_guard.platform import tray as tray_module
-from unplug_guard.platform.tray import TrayController
+# Avoid triggering pystray's X11 backend import on headless Linux runners.
+_fake_pystray = MagicMock()
+if "unplug_guard.platform.tray" in sys.modules:
+    tray_module = sys.modules["unplug_guard.platform.tray"]
+else:
+    with patch.dict(sys.modules, {"pystray": _fake_pystray}):
+        tray_module = importlib.import_module("unplug_guard.platform.tray")
+
+TrayController = tray_module.TrayController
 
 
 def _make_controller(has_notification: bool = False) -> TrayController:
